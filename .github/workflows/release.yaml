@@ -60,7 +60,11 @@ jobs:
     strategy:
       fail-fast: 'false'
       matrix: ${{ fromJson(needs.plan.outputs.val).ci.github.artifacts_matrix }}
-    runs-on: ${{ matrix.runner }}
+    runs-on:
+    - self-hosted
+    - linux
+    - x64
+    - au-sys
     container: ${{ matrix.container && matrix.container.image || null }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -78,10 +78,12 @@ jobs:
         - target: aarch64-unknown-linux-musl
           runner: ubuntu-24.04-arm
           install: musl-tools
-        - target: x86_64-apple-darwin
-          runner: macos-15-intel
     name: release-target (${{ matrix.target }})
-    runs-on: ${{ matrix.runner }}
+    runs-on:
+    - self-hosted
+    - linux
+    - x64
+    - au-sys
     steps:
     - name: 📂 Checkout code
       uses: actions/checkout@v6
