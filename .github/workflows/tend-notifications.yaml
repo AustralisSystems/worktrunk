@@ -1,8 +1,8 @@
 name: tend-notifications
-'on':
+on:
   schedule:
   - cron: '*/15 * * * *'
-  workflow_dispatch: null
+  workflow_dispatch:
 jobs:
   notifications:
     runs-on:

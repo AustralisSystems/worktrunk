@@ -1,5 +1,5 @@
 name: tend-mention
-'on':
+on:
   issues:
     types:
     - edited

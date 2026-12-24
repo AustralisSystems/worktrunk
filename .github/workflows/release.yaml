@@ -1,8 +1,8 @@
 permissions:
   contents: write
 name: release
-'on':
-  pull_request: null
+on:
+  pull_request:
   push:
     tags:
     - '**[0-9]+.[0-9]+.[0-9]+*'
@@ -35,6 +35,8 @@ jobs:
         name: cargo-dist-cache
         path: ~/.cargo/bin/dist
         retention-days: 1
+      continue-on-error: true
+      if: ${{ vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
     - id: plan
       run: 'dist ${{ (!github.event.pull_request && format(''host --steps=create --tag={0}'', github.ref_name)) || ''plan''
         }} --output-format=json > plan-dist-manifest.json
@@ -52,13 +54,15 @@ jobs:
         name: artifacts-plan-dist-manifest
         path: plan-dist-manifest.json
         retention-days: 1
+      continue-on-error: true
+      if: ${{ vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
   build-local-artifacts:
     needs:
     - plan
     if: ${{ fromJson(needs.plan.outputs.val).ci.github.artifacts_matrix.include != null && (needs.plan.outputs.publishing
       == 'true' || fromJson(needs.plan.outputs.val).ci.github.pr_run_mode == 'upload') }}
     strategy:
-      fail-fast: 'false'
+      fail-fast: false
       matrix: ${{ fromJson(needs.plan.outputs.val).ci.github.artifacts_matrix }}
     runs-on:
     - self-hosted
@@ -127,6 +131,8 @@ jobs:
 
           '
         retention-days: 1
+      continue-on-error: true
+      if: ${{ vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
   build-global-artifacts:
     needs:
     - plan
@@ -185,6 +191,8 @@ jobs:
 
           '
         retention-days: 1
+      continue-on-error: true
+      if: ${{ vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
   host:
     needs:
     - plan
@@ -236,6 +244,8 @@ jobs:
         name: artifacts-dist-manifest
         path: dist-manifest.json
         retention-days: 1
+      continue-on-error: true
+      if: ${{ vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
     - name: Download GitHub Artifacts
       uses: actions/download-artifact@v8
       with:

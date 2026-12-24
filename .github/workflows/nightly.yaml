@@ -1,8 +1,8 @@
 name: nightly
-'on':
+on:
   schedule:
   - cron: 37 5 * * *
-  workflow_dispatch: null
+  workflow_dispatch:
   push:
     branches:
     - main
@@ -69,7 +69,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     strategy:
-      fail-fast: 'false'
+      fail-fast: false
       matrix:
         include:
         - target: x86_64-unknown-linux-musl
@@ -127,6 +127,8 @@ jobs:
         name: benchmark-results-${{ github.run_id }}
         path: target/criterion
         retention-days: 1
+      continue-on-error: true
+      if: ${{ vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
     - name: 💾 Append results to gist
       if: github.repository_owner == 'max-sixty' && github.event_name == 'schedule'
       env:

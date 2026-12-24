@@ -1,5 +1,5 @@
 name: tend-ci-fix
-'on':
+on:
   workflow_run:
     workflows:
     - ci

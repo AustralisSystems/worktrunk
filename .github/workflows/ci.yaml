@@ -1,12 +1,12 @@
 name: ci
-'on':
+on:
   push:
     branches:
     - main
   pull_request:
     branches:
     - main
-  workflow_dispatch: null
+  workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -53,7 +53,7 @@ jobs:
       run: cargo check --bin wt --no-default-features --features cli
   test:
     strategy:
-      fail-fast: 'false'
+      fail-fast: false
       matrix:
         include:
         - name: linux
@@ -85,12 +85,13 @@ jobs:
     - name: 🧪 Pre-merge hooks
       run: wt hook pre-merge --yes insta doctest doc
     - name: 📊 Upload test timing
-      if: always()
+      if: ${{ always() && vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
       uses: actions/upload-artifact@v7
       with:
         name: junit-${{ matrix.name }}
         path: target/nextest/default/junit.xml
         retention-days: 1
+      continue-on-error: true
     - name: 📊 Upload test results to Codecov
       if: ${{ !cancelled() }}
       uses: codecov/codecov-action@v6.0.0
@@ -188,7 +189,7 @@ jobs:
     - linux
     - x64
     - au-sys
-    continue-on-error: 'true'
+    continue-on-error: true
     steps:
     - name: 📂 Checkout code
       uses: actions/checkout@v6
@@ -218,12 +219,13 @@ jobs:
         NEXTEST_NO_INPUT_HANDLER: 1
       run: cargo affected run --report-json target/affected/report.json -- --features shell-integration-tests
     - name: 📊 Upload cargo-affected report
-      if: ${{ !cancelled() }}
+      if: ${{ (!cancelled()) && vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
       uses: actions/upload-artifact@v7
       with:
         name: cargo-affected-report
         path: target/affected/report.json
         retention-days: 1
+      continue-on-error: true
   code-coverage:
     runs-on:
     - self-hosted
@@ -261,6 +263,8 @@ jobs:
         name: code-coverage-report
         path: cobertura.xml
         retention-days: 1
+      continue-on-error: true
+      if: ${{ vars.AU_SYS_SKIP_METERED_ARTIFACTS != '1' }}
     - name: Upload to codecov.io
       uses: codecov/codecov-action@v6.0.0
       with:

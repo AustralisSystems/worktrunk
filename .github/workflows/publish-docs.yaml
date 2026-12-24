@@ -1,15 +1,15 @@
 name: publish-docs
-'on':
+on:
   push:
     branches:
     - main
     paths:
     - docs/**
     - src/cli/mod.rs
-  workflow_dispatch: null
+  workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: 'true'
+  cancel-in-progress: true
 jobs:
   build-docs:
     runs-on:

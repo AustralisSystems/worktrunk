@@ -1,11 +1,11 @@
 name: tend-triage
-'on':
+on:
   issues:
     types:
     - opened
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.issue.number }}
-  cancel-in-progress: 'true'
+  cancel-in-progress: true
 jobs:
   triage:
     runs-on:
